@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mahima's AI Job Hunt Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange:#ff7a18; --orange-deep:#e05a00; --amber:#ffb347; --gold:#ffcf87;
+    --ink:#2b1608; --bg1:#1b0f06; --bg2:#33190a; --card:#fffaf4; --border:#f0ddc8;
+  }
+  * { box-sizing:border-box; }
+  body {
+    font-family:'Inter','Segoe UI',Arial,sans-serif; margin:0; color:var(--ink);
+    background: radial-gradient(1200px 600px at 15% -10%, #4a2410 0%, transparent 60%),
+                radial-gradient(900px 500px at 110% 20%, #5c2c08 0%, transparent 55%),
+                linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 60%, #241105 100%);
+    min-height:100vh;
+  }
+  header {
+    padding:34px 34px 26px; color:#fff;
+    background: linear-gradient(120deg, rgba(255,122,24,.18), rgba(255,179,71,.06) 60%, transparent);
+    border-bottom:1px solid rgba(255,179,71,.25);
+  }
+  header h1 {
+    margin:0; font-family:'Playfair Display',Georgia,serif; font-size:34px; font-weight:800; letter-spacing:.5px;
+    background: linear-gradient(90deg, var(--gold), var(--orange) 55%, var(--amber));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow: 0 0 40px rgba(255,122,24,.25);
+  }
+  header p { margin:8px 0 0; font-size:13.5px; color:#f5e3cd; opacity:.9; max-width:820px; line-height:1.55; }
+  header .badge {
+    display:inline-block; margin-top:12px; padding:5px 14px; font-size:11px; font-weight:700; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--ink); border-radius:999px;
+    background: linear-gradient(90deg, var(--amber), var(--gold)); box-shadow:0 4px 18px rgba(255,140,40,.45);
+  }
+  main { max-width:1240px; margin:26px auto; padding:0 18px 40px; display:grid; grid-template-columns:430px 1fr; gap:22px; }
+  .card {
+    background: var(--card); border:1px solid var(--border); border-radius:18px; padding:22px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 #fff;
+    position:relative; overflow:hidden;
+  }
+  .card::before {
+    content:""; position:absolute; top:0; left:0; right:0; height:4px;
+    background: linear-gradient(90deg, var(--orange-deep), var(--orange), var(--amber), var(--gold));
+  }
+  label { display:block; font-size:11.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; margin:14px 0 5px; color:#8a4a12; }
+  input, textarea, select {
+    width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px;
+    font-family:inherit; background:#fffdf9; transition:border .2s, box-shadow .2s;
+  }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--orange); box-shadow:0 0 0 3px rgba(255,122,24,.18); }
+  textarea { resize:vertical; }
+  button {
+    background: linear-gradient(120deg, var(--orange-deep), var(--orange) 60%, var(--amber));
+    color:#fff; border:none; border-radius:12px; padding:13px 22px; font-size:14.5px; font-weight:700; letter-spacing:.3px;
+    cursor:pointer; margin-top:16px; width:100%;
+    box-shadow: 0 10px 26px rgba(255,110,20,.45); transition: transform .15s, box-shadow .2s;
+  }
+  button:hover { transform: translateY(-2px); box-shadow:0 14px 32px rgba(255,110,20,.55); }
+  button:disabled { opacity:.55; cursor:wait; transform:none; }
+  button.small {
+    width:auto; padding:6px 14px; font-size:12px; margin:0 0 0 8px; border-radius:999px;
+    background: linear-gradient(120deg, #b35410, #d97a20); box-shadow:0 4px 12px rgba(180,90,20,.35);
+  }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .tab {
+    padding:8px 16px; border:1.5px solid var(--border); border-radius:999px; font-size:12.5px; font-weight:600;
+    cursor:pointer; background:#fff6ec; color:#8a4a12; transition:all .2s;
+  }
+  .tab:hover { border-color:var(--amber); }
+  .tab.active {
+    background: linear-gradient(120deg, var(--orange-deep), var(--orange)); color:#fff; border-color:transparent;
+    box-shadow:0 6px 16px rgba(255,110,20,.4);
+  }
+  .pane { display:none; }
+  .pane.active { display:block; animation:fade .25s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+  .out {
+    white-space:pre-wrap; font-size:13px; line-height:1.6; background:#fffdf9;
+    border:1.5px solid var(--border); border-radius:12px; padding:18px; min-height:320px; max-height:580px; overflow:auto;
+  }
+  .out::-webkit-scrollbar { width:9px; } .out::-webkit-scrollbar-thumb { background:var(--amber); border-radius:9px; }
+  .status { font-size:13px; margin-top:12px; color:#a35a15; font-weight:600; }
+  .warn {
+    font-size:11.5px; color:#7a4a00; background:linear-gradient(120deg,#fff3df,#ffe9c9);
+    border:1px solid #f2cf93; border-radius:10px; padding:10px 12px; margin-top:12px; line-height:1.5;
+  }
+  .row { display:flex; align-items:center; justify-content:space-between; }
+  .row b { font-size:13.5px; color:#6e3a0c; }
+  @media (max-width:900px){ main{grid-template-columns:1fr;} header h1{font-size:26px;} }
+  @media print {
+    body * { visibility:hidden; }
+    #printArea, #printArea * { visibility:visible; }
+    #printArea { position:absolute; left:0; top:0; width:100%; padding:24px; font-size:11.5px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mahima&rsquo;s AI Job Hunt Agent</h1>
+  <div class="badge">Built by Mahima Sinha &bull; Powered by Claude &bull; Honest by design</div>
+  <p>Paste a job description &rarr; get a tailored ATS resume (XYZ bullets), application email, and recruiter DM. It rephrases your real experience — it never invents new experience.</p>
+  <p style="margin-top:6px;font-size:12px;color:#ffcf87;">Created by <a href="https://www.linkedin.com/in/mahima-sinha" style="color:#ffcf87;font-weight:700;">Mahima Sinha</a> — IIT Kharagpur Executive PG (AI Products) &bull; MBA (Business Analytics) &bull; Kolkata</p>
+</header>
+<main>
+  <section class="card">
+    <label>Anthropic Claude API key <span style="font-weight:400">(console.anthropic.com &rarr; API Keys; pay-per-use — a run costs a few rupees; stored only in this browser)</span></label>
+    <input id="apiKey" type="password" placeholder="sk-ant-...">
+    <label>Model</label>
+    <select id="model">
+      <option value="claude-haiku-4-5-20251001">Claude Haiku (cheapest, fast)</option>
+      <option value="claude-sonnet-5">Claude Sonnet (best quality)</option>
+    </select>
+    <label>Job title &amp; company</label>
+    <input id="jobTitle" placeholder="e.g., Data Analyst at Acme Corp">
+    <label>Job description (paste the full JD)</label>
+    <textarea id="jd" rows="10" placeholder="Paste the complete job description here..."></textarea>
+    <label>Your master resume (replace the template below with YOUR details)</label>
+    <textarea id="resume" rows="12"></textarea>
+    <label>Anything extra to tell the agent (optional)</label>
+    <input id="notes" placeholder="e.g., emphasize Excel; role is in Kolkata; immediate joiner">
+    <button id="go" onclick="run()">Generate application kit</button>
+    <div class="status" id="status"></div>
+    <div class="warn">Claude's API is pay-per-use (Haiku keeps it to a few rupees per run — there is no free API tier). For a 100% free Claude workflow, use the companion prompt file with the free plan at claude.ai. Review every output before sending — you are the final editor, and never claim anything in an interview that isn't true.</div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <div class="tab active" onclick="show(0)">Tailored Resume</div>
+      <div class="tab" onclick="show(1)">Email</div>
+      <div class="tab" onclick="show(2)">Recruiter DM</div>
+      <div class="tab" onclick="show(3)">Keyword Check</div>
+    </div>
+    <div class="pane active"><div class="row"><b>Resume (Markdown — print to PDF or paste into Word)</b>
+      <span><button class="small" onclick="copyOut(0)">Copy</button><button class="small" onclick="printResume()">Print / Save PDF</button></span></div>
+      <div class="out" id="out0">Your tailored resume will appear here.</div></div>
+    <div class="pane"><div class="row"><b>Application email (subject + body)</b><button class="small" onclick="copyOut(1)">Copy</button></div>
+      <div class="out" id="out1">The email will appear here.</div></div>
+    <div class="pane"><div class="row"><b>LinkedIn message to a recruiter (&lt;300 chars connect note + follow-up)</b><button class="small" onclick="copyOut(2)">Copy</button></div>
+      <div class="out" id="out2">The recruiter message will appear here.</div></div>
+    <div class="pane"><div class="row"><b>JD keyword coverage &amp; gaps</b><button class="small" onclick="copyOut(3)">Copy</button></div>
+      <div class="out" id="out3">The keyword analysis will appear here.</div></div>
+  </section>
+</main>
+<footer style="text-align:center;padding:18px;color:#d9b98d;font-size:12px;">© 2026 Mahima Sinha · <a href="https://www.linkedin.com/in/mahima-sinha" style="color:#ffcf87;">Connect on LinkedIn</a> · Free to use and share with credit</footer>
+<div id="printArea" style="display:none"></div>
+
+<script>
+const MASTER_RESUME = `PASTE YOUR MASTER RESUME HERE, then click Generate. Keep this structure for best results:
+
+YOUR FULL NAME
+City, Country | phone | email | linkedin.com/in/your-profile
+
+EDUCATION
+- Degree, Specialization — Institution (Year). Grades/honours worth showing.
+- (List every credential with its EXACT official name — never upgrade a certificate to a degree; recruiters verify.)
+
+EXPERIENCE
+Job Title — Company, Location (dates)
+- What you did, with real numbers: scale, %, revenue, users, time saved.
+- (Add every role. Numbers make XYZ bullets possible.)
+
+CAREER NOTES
+- Any gaps and the honest reason (studies, exams, caregiving, transition) — the agent will frame them positively but truthfully.
+
+PROJECTS
+- Project name (tools): what it did, results, metrics.
+
+SKILLS
+Tools you actually use. Put learning-in-progress ones after "Developing:" — the agent will never claim them as proficiency.
+
+CERTIFICATIONS & ACTIVITIES
+Certifications (with issuer), volunteering, leadership roles.
+
+HARD RULES FOR THE AGENT: Never invent employers, dates, degrees, tools, or metrics not listed above. Frame gaps using the career notes. Only claim skills listed.`;
+
+const SYSTEM_PROMPT = `You are an expert ATS resume writer and job-application strategist working for one specific candidate. You will receive the candidate's master resume (ground truth) and a job description.
+
+ABSOLUTE RULES:
+1. NEVER fabricate: no new employers, roles, dates, degrees, certifications, tools, or metrics. You may only rephrase, reorder, emphasize, or omit content from the master resume.
+2. Mirror the JD's exact keywords and phrases wherever the candidate's real experience honestly supports them.
+3. Every experience bullet uses Google's XYZ formula: "Accomplished X, as measured by Y, by doing Z" with real numbers from the master resume.
+4. ATS-safe: single column, standard section headers (PROFESSIONAL SUMMARY, CORE SKILLS, PROFESSIONAL EXPERIENCE, KEY PROJECTS, EDUCATION, CERTIFICATIONS), no tables or graphics. One page worth of content maximum.
+5. Red flags: omit grades the candidate has flagged as weak; frame any career gaps positively using the candidate's own career notes; tools still being learned go under "Developing" — never as proficiency.
+6. If the JD asks for experience or skills the candidate genuinely lacks, do NOT paper over it with lies; briefly flag it in the KEYWORD CHECK section instead.
+
+OUTPUT FORMAT — respond with exactly these four sections, each starting with the marker line shown:
+===RESUME===
+(the full tailored resume in clean Markdown)
+===EMAIL===
+Subject: ...
+(then a concise, warm application email body, max ~180 words, signed with the candidate's name and contact line)
+===DM===
+Connect note (under 300 characters): ...
+Follow-up message after they accept: ... (max ~120 words)
+===KEYWORDS===
+Covered: (JD keywords the resume now contains, comma-separated)
+Gaps - be honest: (JD requirements the candidate does not truly meet, with one-line advice each)
+Verdict: (one sentence on fit: strong / moderate / stretch, and why)`;
+
+document.getElementById('resume').value = localStorage.getItem('publicMasterResume') || MASTER_RESUME;
+document.getElementById('apiKey').value = localStorage.getItem('apiKey') || '';
+
+async function callLLM(key, model, system, user){
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{ 'content-type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01',
+              'anthropic-dangerous-direct-browser-access':'true' },
+    body: JSON.stringify({ model, max_tokens: 4000, system, messages:[{ role:'user', content: user }] })
+  });
+  if(!res.ok){ const e = await res.json().catch(()=>({})); throw new Error(e.error?.message || ('HTTP '+res.status)); }
+  const data = await res.json();
+  return data.content.map(b=>b.text||'').join('');
+}
+
+function show(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active', i===j));
+  document.querySelectorAll('.pane').forEach((p,j)=>p.classList.toggle('active', i===j));
+}
+function copyOut(i){ navigator.clipboard.writeText(document.getElementById('out'+i).textContent); }
+function printResume(){
+  const pa = document.getElementById('printArea');
+  pa.style.display='block';
+  pa.innerHTML = '<pre style="white-space:pre-wrap;font-family:Calibri,Arial,sans-serif;">'+
+    document.getElementById('out0').textContent.replace(/[<>&]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])) + '</pre>';
+  window.print();
+  pa.style.display='none';
+}
+
+async function run(){
+  const key = document.getElementById('apiKey').value.trim();
+  const jd = document.getElementById('jd').value.trim();
+  const title = document.getElementById('jobTitle').value.trim();
+  const resume = document.getElementById('resume').value.trim();
+  const notes = document.getElementById('notes').value.trim();
+  const status = document.getElementById('status');
+  if(!key){ status.textContent='Please enter your API key.'; return; }
+  if(!jd){ status.textContent='Please paste the job description.'; return; }
+  localStorage.setItem('apiKey', key);
+  localStorage.setItem('publicMasterResume', resume);
+  const btn = document.getElementById('go');
+  btn.disabled = true; status.textContent = 'Thinking… (10–40 seconds)';
+  try {
+    const userMsg = 'MASTER RESUME (ground truth):\n'+resume+
+      '\n\nTARGET ROLE: '+(title||'(see JD)')+
+      '\n\nJOB DESCRIPTION:\n'+jd+
+      (notes ? '\n\nEXTRA INSTRUCTIONS FROM CANDIDATE:\n'+notes : '');
+    const text = await callLLM(key, document.getElementById('model').value, SYSTEM_PROMPT, userMsg);
+    const grab = (a,b)=>{ const s=text.indexOf(a); if(s<0) return '(section missing — see Resume tab for full output)';
+      const from=s+a.length; const e=b?text.indexOf(b,from):-1; return text.slice(from, e<0?undefined:e).trim(); };
+    document.getElementById('out0').textContent = grab('===RESUME===','===EMAIL===');
+    document.getElementById('out1').textContent = grab('===EMAIL===','===DM===');
+    document.getElementById('out2').textContent = grab('===DM===','===KEYWORDS===');
+    document.getElementById('out3').textContent = grab('===KEYWORDS===', null);
+    status.textContent = 'Done. Review each tab before sending.';
+  } catch(err){
+    status.textContent = 'Error: '+err.message;
+  } finally { btn.disabled = false; }
+}
+</script>
+</body>
+</html>
